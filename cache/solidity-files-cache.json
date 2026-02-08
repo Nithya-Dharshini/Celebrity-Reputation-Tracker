@@ -1,0 +1,42 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "/Users/nithyadharshini/Documents/trae_projects/eth2/contracts/SecureRandomConsumer.sol": {
+      "lastModificationDate": 1770499131582,
+      "contentHash": "870abd337f2a1fc8381bb79fbe9cb9ca",
+      "sourceName": "contracts/SecureRandomConsumer.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "IVRFCoordinator",
+        "SecureRandomConsumer"
+      ]
+    }
+  }
+}

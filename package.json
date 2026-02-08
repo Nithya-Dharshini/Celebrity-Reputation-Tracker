@@ -1,0 +1,15 @@
+{
+  "name": "eth2",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Professional Reputation Evaluator and Solidity contracts",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.js"
+  },
+  "devDependencies": {
+    "hardhat": "^2.22.1",
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0"
+  }
+}

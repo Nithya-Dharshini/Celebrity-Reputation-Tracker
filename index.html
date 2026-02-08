@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Celebrity Reputation Tracker - Multi-Agent</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+body{background:linear-gradient(120deg,#0F111A,#1C1F2A);color:#FFF;display:flex;flex-direction:row;height:100vh;overflow:hidden;padding:20px}
+.main-container{flex:3;display:flex;flex-direction:column;gap:40px;padding-right:20px;overflow-y:auto}
+header{font-size:32px;font-weight:700;margin-bottom:20px;text-align:center}
+header span{font-weight:500;font-size:18px;color:#B0B3C6;display:block;margin-top:5px}
+.workflow{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.node{backdrop-filter:blur(20px);background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:20px;min-width:200px;text-align:center;position:relative;box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+.node.purple{border-top:4px solid #C39BD3}.node.blue{border-top:4px solid #A0D8F1}.node.orange{border-top:4px solid #F5B041}.node.green{border-top:4px solid #7DCEA0}.node.red{border-top:4px solid #EC7063}.node.yellow{border-top:4px solid #F7DC6F}
+.json-cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.card{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.2);backdrop-filter:blur(20px);padding:20px;border-radius:16px;min-width:280px;font-family:JetBrains Mono,ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:14px;box-shadow:0 10px 20px rgba(0,0,0,0.25);white-space:pre-wrap}
+.side-panel{flex:1;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);backdrop-filter:blur(20px);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:20px;overflow-y:auto}
+.side-panel h2{font-size:20px;margin-bottom:10px}
+.input-table{width:100%;border-collapse:collapse}
+.input-table th,.input-table td{padding:8px;font-size:14px;text-align:left}
+.input-table th{border-bottom:1px solid rgba(255,255,255,0.2)}
+.field{display:flex;flex-direction:column;gap:6px}
+input,select,textarea{width:100%;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:#fff;padding:10px;font-size:14px;outline:none}
+textarea{min-height:100px;resize:vertical}
+.actions{display:flex;gap:10px}
+button{background:#2563EB;border:none;border-radius:10px;color:#fff;padding:10px 14px;font-size:14px;cursor:pointer}
+button.secondary{background:#374151}
+.node:hover,.card:hover{border-image:linear-gradient(90deg,#6C5CE7,#00B894) 1}
+</style>
+</head>
+<body>
+<div class="main-container">
+  <header>
+    Celebrity Reputation Tracker
+    <span>Multi-Agent Demo with Blockchain Output</span>
+  </header>
+  <div class="workflow">
+    <div class="node blue">User Input</div>
+    <div class="node purple">Evidence Validator</div>
+    <div class="node orange">Condition: is_verified?</div>
+    <div class="node purple">Reputation Evaluator</div>
+    <div class="node purple">Confidence Assessor</div>
+    <div class="node purple">Policy Guardrail</div>
+    <div class="node orange">Condition: requires_human_review?</div>
+    <div class="node green">Blockchain Writer (Mock)</div>
+    <div class="node yellow">Final Output</div>
+    <div class="node red">Human Review / Stop</div>
+  </div>
+  <div class="json-cards">
+    <div class="card" id="evidence-card">{}</div>
+    <div class="card" id="reputation-card">{}</div>
+    <div class="card" id="confidence-card">{}</div>
+    <div class="card" id="guardrail-card">{}</div>
+    <div class="card" id="blockchain-card">{}</div>
+    <div class="card" id="final-card">{}</div>
+  </div>
+</div>
+<div class="side-panel">
+  <h2>Demo Inputs</h2>
+  <table class="input-table">
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td>Figure</td><td><input id="figure" placeholder="e.g., Serena Williams"></td></tr>
+    <tr><td>Source Type</td><td>
+      <select id="source">
+        <option value="">Select source type</option>
+        <option value="court_ruling">court_ruling</option>
+        <option value="government_announcement">government_announcement</option>
+        <option value="official_statement">official_statement</option>
+        <option value="verified_news_outlet">verified_news_outlet</option>
+        <option value="verified news outlet">verified news outlet</option>
+      </select>
+    </td></tr>
+    <tr><td>Event</td><td><textarea id="event" placeholder="Describe ONE professional event"></textarea></td></tr>
+  </table>
+  <div class="actions">
+    <button id="run">Evaluate</button>
+    <button id="sample" class="secondary">Load sample</button>
+    <button id="clear" class="secondary">Clear</button>
+  </div>
+</div>
+<script>
+const ALLOWED_SOURCES=new Set(["court_ruling","government_announcement","official_statement","verified_news_outlet","verified news outlet"]);
+const CATEGORY_SCORES={"Major professional achievement":3,"Minor professional achievement":1,"Neutral professional event":0,"Verified professional failure":-2,"Legal or regulatory action":-4,"INSUFFICIENT DATA":0};
+function classifyEvent(event){const t=(event||"").toLowerCase().trim();if(!t)return"INSUFFICIENT DATA";const major=["won","awarded","appointed","elected","record","championship","nobel","oscar","emmy","grand slam","promotion to ceo","named ceo","crowned"];const minor=["nominated","shortlisted","finalist","successful release","launched successfully","recognition","commended"];const neutral=["appeared","participated","attended","spoke at","featured","keynote","delivered keynote"];const failure=["failed","canceled","cancelled","missed deadline","removed from","fired from","withdrawn"];const legal=["lawsuit","fine","fined","settlement","convicted","charged","regulatory action","sanction","ban","banned","sec","doj","court ruling","injunction"];function matchAny(text,kws){for(let i=0;i<kws.length;i++){if(text.includes(kws[i]))return true}return false}if(matchAny(t,legal))return"Legal or regulatory action";if(matchAny(t,major))return"Major professional achievement";if(matchAny(t,minor))return"Minor professional achievement";if(matchAny(t,failure))return"Verified professional failure";if(matchAny(t,neutral))return"Neutral professional event";return"INSUFFICIENT DATA"}
+function evidenceValidator(figure,event,source){const figureOk=!!(figure&&figure.trim());const eventOk=!!(event&&event.trim());const sourceOk=!!(source&&source.trim());if(!(figureOk&&eventOk&&sourceOk))return{is_verified:false,notes:"Missing required inputs: figure, event, or source_type"};const st=source.trim().toLowerCase();const verifiedSource=ALLOWED_SOURCES.has(st);if(!verifiedSource)return{is_verified:false,notes:"Source type is not in acceptable list"};return{is_verified:true,notes:"Source verified"}}
+function reputationEvaluator(event){const cat=classifyEvent(event);const score=CATEGORY_SCORES[cat]??0;return{event_category:cat,score_change:score}}
+function confidenceAssessor(event_category){const ec=(event_category||"").trim();if(ec==="Major professional achievement"||ec==="Legal or regulatory action")return{confidence:"high"};if(ec==="Minor professional achievement"||ec==="Verified professional failure")return{confidence:"medium"};return{confidence:"low"}}
+function policyGuardrail(event_category,confidence){const low=(confidence||"").toLowerCase()==="low";const insufficient=(event_category||"").trim()==="INSUFFICIENT DATA";return{requires_human_review:Boolean(low||insufficient)}}
+function blockchainWriter(requires_human_review){if(requires_human_review)return{tx_hash:null};return{tx_hash:"0xDEMO123"}}
+function renderCard(id,obj){document.getElementById(id).textContent=JSON.stringify(obj,null,2)}
+function runPipeline(){const figure=document.getElementById("figure").value;const event=document.getElementById("event").value;const source=document.getElementById("source").value;const ev=evidenceValidator(figure,event,source);renderCard("evidence-card",ev);if(!ev.is_verified){const rep={event_category:"INSUFFICIENT DATA",score_change:0};renderCard("reputation-card",rep);const conf={confidence:"low"};renderCard("confidence-card",conf);const guard={requires_human_review:true};renderCard("guardrail-card",guard);const bc={tx_hash:null};renderCard("blockchain-card",bc);const final={figure,event_category:rep.event_category,score_change:rep.score_change,confidence:conf.confidence,requires_human_review:true,notes:ev.notes,tx_hash:null};renderCard("final-card",final);return}const rep=reputationEvaluator(event);renderCard("reputation-card",rep);const conf=confidenceAssessor(rep.event_category);renderCard("confidence-card",conf);const guard=policyGuardrail(rep.event_category,conf.confidence);renderCard("guardrail-card",guard);const bc=blockchainWriter(guard.requires_human_review);renderCard("blockchain-card",bc);const final={figure,event_category:rep.event_category,score_change:rep.score_change,confidence:conf.confidence,requires_human_review:guard.requires_human_review,notes:ev.notes,tx_hash:bc.tx_hash};renderCard("final-card",final)}
+document.getElementById("run").addEventListener("click",runPipeline);
+document.getElementById("sample").addEventListener("click",function(){document.getElementById("figure").value="Serena Williams";document.getElementById("event").value="Won the ESPY Award for Best Athlete";document.getElementById("source").value="verified news outlet";runPipeline()});
+document.getElementById("clear").addEventListener("click",function(){document.getElementById("figure").value="";document.getElementById("event").value="";document.getElementById("source").value="";["evidence-card","reputation-card","confidence-card","guardrail-card","blockchain-card","final-card"].forEach(id=>renderCard(id,{}))});
+</script>
+</body>
+</html>
